@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Guessing Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ff006e, #8338ec, #3a86ff, #ff006e);
+            background-size: 400% 400%;
+            animation: gradientShift 6s ease infinite;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Decorative elements */
+        .decoration {
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .dots {
+            width: 100px;
+            height: 100px;
+            background-image: radial-gradient(circle, rgba(255,255,255,0.1) 2px, transparent 2px);
+            background-size: 15px 15px;
+        }
+
+        .dots.top-left {
+            top: 10%;
+            left: 5%;
+            animation: float 3s ease-in-out infinite, colorShift 6s ease-in-out infinite;
+        }
+
+        .dots.bottom-right {
+            bottom: 15%;
+            right: 10%;
+            animation: float 3s ease-in-out infinite reverse, colorShift 6s ease-in-out infinite 3s;
+        }
+
+        .lines {
+            width: 80px;
+            height: 80px;
+            background: repeating-linear-gradient(
+                45deg,
+                rgba(255,255,255,0.1) 0px,
+                rgba(255,255,255,0.1) 2px,
+                transparent 2px,
+                transparent 8px
+            );
+        }
+
+        .lines.left {
+            top: 30%;
+            left: 8%;
+            animation: pulse 2s ease-in-out infinite, colorShift 4s ease-in-out infinite;
+        }
+
+        .lines.right {
+            top: 20%;
+            right: 8%;
+            animation: pulse 2s ease-in-out infinite 1s, colorShift 4s ease-in-out infinite 2s;
+        }
+
+        .circles {
+            width: 120px;
+            height: 120px;
+            border: 3px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+            animation: rotate 12s linear infinite, borderColorShift 5s ease-in-out infinite;
+        }
+
+        .circles.big {
+            top: 50%;
+            left: -60px;
+            transform: translateY(-50%);
+        }
+
+        .circles.small {
+            width: 60px;
+            height: 60px;
+            bottom: 30%;
+            right: -30px;
+            animation: rotate 8s linear infinite reverse, borderColorShift 5s ease-in-out infinite 2.5s;
+        }
+
+        .stars {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s ease-in-out infinite, starColorShift 4s ease-in-out infinite;
+        }
+
+        .star1 { top: 20%; left: 20%; }
+        .star2 { top: 30%; right: 25%; animation-delay: 0.5s; }
+        .star3 { bottom: 40%; left: 15%; animation-delay: 1s; }
+        .star4 { bottom: 25%; right: 30%; animation-delay: 1.5s; }
+        
+        /* Add more energetic stars */
+        .star5 { top: 60%; left: 10%; animation-delay: 2s; }
+        .star6 { top: 15%; left: 60%; animation-delay: 2.5s; }
+        .star7 { bottom: 60%; right: 15%; animation-delay: 3s; }
+        .star8 { top: 70%; right: 40%; animation-delay: 3.5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(5deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 0.9; transform: scale(1.1); }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+
+        @keyframes colorShift {
+            0% { filter: hue-rotate(0deg); }
+            50% { filter: hue-rotate(60deg); }
+            100% { filter: hue-rotate(0deg); }
+        }
+
+        @keyframes borderColorShift {
+            0% { border-color: rgba(255, 0, 110, 0.4); }
+            50% { border-color: rgba(131, 56, 236, 0.4); }
+            100% { border-color: rgba(255, 0, 110, 0.4); }
+        }
+
+        @keyframes starColorShift {
+            0% { background: #ff006e; box-shadow: 0 0 8px #ff006e; }
+            50% { background: #8338ec; box-shadow: 0 0 8px #8338ec; }
+            100% { background: #ff006e; box-shadow: 0 0 8px #ff006e; }
+        }
+
+        /* Game container */
+        .game-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 10;
+        }
+
+        .game-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ffffff, #e2e8f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .game-subtitle {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+            color: #e2e8f0;
+        }
+
+        .input-container {
+            margin-bottom: 30px;
+        }
+
+        .guess-input {
+            width: 100%;
+            max-width: 200px;
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .guess-input:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .guess-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .guess-btn {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(45deg, #ff006e, #8338ec);
+            background-size: 200% 200%;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            box-shadow: 0 6px 20px rgba(255, 0, 110, 0.3);
+            animation: buttonGlow 4s ease-in-out infinite;
+        }
+
+        .guess-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 0, 110, 0.4);
+        }
+
+        .guess-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .new-game-btn {
+            background: linear-gradient(45deg, #3a86ff, #8338ec);
+            background-size: 200% 200%;
+            box-shadow: 0 6px 20px rgba(58, 134, 255, 0.3);
+            animation: buttonGlow 4s ease-in-out infinite 2s;
+        }
+
+        .new-game-btn:hover {
+            box-shadow: 0 10px 30px rgba(58, 134, 255, 0.4);
+        }
+
+        @keyframes buttonGlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .feedback {
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .feedback-text {
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 15px 25px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .very-close {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 2px solid rgba(16, 185, 129, 0.5);
+        }
+
+        .close {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+            border: 2px solid rgba(251, 191, 36, 0.5);
+        }
+
+        .far {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 2px solid rgba(239, 68, 68, 0.5);
+        }
+
+        .very-far {
+            background: rgba(147, 51, 234, 0.2);
+            color: #9333ea;
+            border: 2px solid rgba(147, 51, 234, 0.5);
+        }
+
+        .win {
+            background: rgba(34, 197, 94, 0.3);
+            color: #22c55e;
+            border: 2px solid rgba(34, 197, 94, 0.6);
+            animation: celebrate 0.6s ease-in-out;
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff006e, #ffbe0b, #06ffa5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+            animation: textGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes textGlow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.3); }
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 20px;
+            }
+            
+            .game-title {
+                font-size: 2rem;
+            }
+            
+            .guess-input {
+                max-width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Decorative elements -->
+    <div class="decoration dots top-left"></div>
+    <div class="decoration dots bottom-right"></div>
+    <div class="decoration lines left"></div>
+    <div class="decoration lines right"></div>
+    <div class="decoration circles big"></div>
+    <div class="decoration circles small"></div>
+    <div class="decoration stars star1"></div>
+    <div class="decoration stars star2"></div>
+    <div class="decoration stars star3"></div>
+    <div class="decoration stars star4"></div>
+    <div class="decoration stars star5"></div>
+    <div class="decoration stars star6"></div>
+    <div class="decoration stars star7"></div>
+    <div class="decoration stars star8"></div>
+
+    <div class="game-container">
+        <h1 class="game-title">Number Guesser</h1>
+        <p class="game-subtitle">I'm thinking of a number between 1 and 100</p>
+        
+        <div class="input-container">
+            <input type="number" class="guess-input" id="guessInput" placeholder="Your guess" min="1" max="100">
+        </div>
+        
+        <button class="guess-btn" id="guessBtn" onclick="makeGuess()">Make Guess</button>
+        <button class="guess-btn new-game-btn" onclick="newGame()">New Game</button>
+        
+        <div class="feedback" id="feedback"></div>
+        
+        <div class="game-stats">
+            <div class="stat">
+                <span class="stat-number" id="attempts">0</span>
+                <div class="stat-label">Attempts</div>
+            </div>
+            <div class="stat">
+                <span class="stat-number" id="range">1-100</span>
+                <div class="stat-label">Range</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let targetNumber;
+        let attempts;
+        let gameWon;
+
+        function initializeGame() {
+            targetNumber = Math.floor(Math.random() * 100) + 1;
+            attempts = 0;
+            gameWon = false;
+            document.getElementById('attempts').textContent = attempts;
+            document.getElementById('feedback').innerHTML = '';
+            document.getElementById('guessInput').value = '';
+            document.getElementById('guessInput').disabled = false;
+            document.getElementById('guessBtn').disabled = false;
+        }
+
+        function makeGuess() {
+            if (gameWon) return;
+
+            const guessInput = document.getElementById('guessInput');
+            const guess = parseInt(guessInput.value);
+            
+            if (isNaN(guess) || guess < 1 || guess > 100) {
+                showFeedback('Please enter a number between 1 and 100!', 'far');
+                return;
+            }
+
+            attempts++;
+            document.getElementById('attempts').textContent = attempts;
+
+            const difference = Math.abs(targetNumber - guess);
+            
+            if (guess === targetNumber) {
+                showFeedback(`🎉 Congratulations! You found the number ${targetNumber} in ${attempts} attempts!`, 'win');
+                gameWon = true;
+                document.getElementById('guessInput').disabled = true;
+                document.getElementById('guessBtn').disabled = true;
+            } else {
+                let message, category;
+                
+                if (difference <= 5) {
+                    message = guess < targetNumber ? 
+                        '🔥 Very close! Go higher!' : 
+                        '🔥 Very close! Go lower!';
+                    category = 'very-close';
+                } else if (difference <= 15) {
+                    message = guess < targetNumber ? 
+                        '👍 Close! Try higher!' : 
+                        '👍 Close! Try lower!';
+                    category = 'close';
+                } else if (difference <= 30) {
+                    message = guess < targetNumber ? 
+                        '📈 Getting warmer... go higher!' : 
+                        '📉 Getting warmer... go lower!';
+                    category = 'far';
+                } else {
+                    message = guess < targetNumber ? 
+                        '❄️ Very far! Much higher!' : 
+                        '❄️ Very far! Much lower!';
+                    category = 'very-far';
+                }
+                
+                showFeedback(message, category);
+            }
+            
+            guessInput.value = '';
+            guessInput.focus();
+        }
+
+        function showFeedback(message, category) {
+            const feedback = document.getElementById('feedback');
+            feedback.innerHTML = `<div class="feedback-text ${category}">${message}</div>`;
+        }
+
+        function newGame() {
+            initializeGame();
+            document.getElementById('guessInput').focus();
+        }
+
+        // Allow Enter key to make guess
+        document.getElementById('guessInput').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                makeGuess();
+            }
+        });
+
+        // Initialize game on load
+        initializeGame();
+        document.getElementById('guessInput').focus();
+    </script>
+</body>
+</html>
